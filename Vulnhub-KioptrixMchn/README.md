@@ -49,3 +49,16 @@ Nonetheless, proper compilation means pointing the "get directory" for the `ptra
  <img src="ptrace.png" alt="Grabbing the Ptrace file" width="500">
 </p>
 
+Edit the 47080.c exploit file, to change the `wget` location for ptrace-kmod.c file (which should be hosted on your pc). Doing that while hosting the "ptrace-kmod.c" file on my pc (which i had downloaded online) granted straight root access after runing the compiled file.
+> NOTE: compiling the 47080.c file needed the `lcrypto & lssl libraries`. So run compile like this.
+```bash
+gcc 47080.c -o newfileName -lcrypto -lssl
+```
+
+Here is our end result...
+
+<p align="left">
+ <img src="success%20kiop.png" alt="RootAcessWithOpenFuck" width="500">
+</p>
+
+

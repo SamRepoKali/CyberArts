@@ -2,13 +2,22 @@
 
 ### HIGHLIGHTS (<b>Boot to Root</b>):
 
-* Ran an aggressive NMAP scan on 192.168.x.x 
+* Firstly we ran an aggressive NMAP scan on 192.168.x.x to gather version info, running programs, OS info etc
+
+(Yeah dude, aggressive... this is a CTF machine, so no detection against that)
 
 <p align="left">
  <img src="kali-Nmap-Scan.png" alt="Nmap Scan for Kioptrix Machine" width="500">
 </p>
 
-* Ran GOBUSTER using medium wordlist 2.3 against Kioptrix IP
+We inspect `port 80 & 443` by opening our web browser and searching 
+```html
+http://<kioptrix-IP> & https://<kioptrix-IP>
+```
+
+but nothing much save apache default pages and also there are no sketchy comments in `Page source` (as is common in CTFs)
+
+* Ran GOBUSTER using medium wordlist 2.3 against Kioptrix IP (to search for hidden directories...)
 
 ```bash
 gobuster dir -u http://192.168.x.x -w /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt -x php,html,txt,zip</mark>
@@ -16,7 +25,10 @@ gobuster dir -u http://192.168.x.x -w /usr/share/wordlists/dirbuster/directory-l
 
 ...But Nothing useful pops up
 
-* On `port 111` (RPC portmapper/rpcbind), Was able to perform a DoS attack using an exploit provided by metasploit. DoS attacks are a commmon flaw with publicly exposed port111.
+* On `port 111` (RPC portmapper/rpcbind), after a quick google search, found an exploit that targets RPC rpcbind.
+
+We were able to perform a DoS attack using an exploit provided by metasploit. 
+> DoS attacks are a commmon flaw with publicly exposed port 111.
 
 <p align="left">
  <img src="dos%20111%20kiop.png" alt="Successful DoS attack on port 111" width="300">
@@ -24,7 +36,19 @@ gobuster dir -u http://192.168.x.x -w /usr/share/wordlists/dirbuster/directory-l
 
 * ON `port 139`, Samba smbd is vulnerable to linuxX86-trans2open exploit using `linux/x86/shell/reverse_tcp` payload.
 
-{How did i know,... well i tested}
+{How did i know,... well i tested. You should get used to testing stuff when others don't-work or break provided you know why}
+
+Alright i'll show ya!!!
+```bash
+searchsploit samba
+msfconsole
+>search samba
+>use 69
+```
+<p align="left">
+ <img src="kiop%20exploitn%20samba.png" alt="SAmba exploit" width="600">
+</p>
+Use the appropriate one for the machine.
 
 <p align="left">
  <img src="kiop%20exploitn%20samba.png" alt="SAmba exploit" width="600">

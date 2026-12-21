@@ -41,14 +41,18 @@ We were able to perform a DoS attack using an exploit provided by metasploit.
 Alright i'll show ya!!!
 ```bash
 searchsploit samba
+```
+OR
+```bash
 msfconsole
 >search samba
 >use 69
 ```
 <p align="left">
- <img src="kiop%20exploitn%20samba.png" alt="SAmba exploit" width="600">
+ <img src="trans2open.png" alt="msfconsole search samba" width="600">
 </p>
-Use the appropriate one for the machine.
+Use the appropriate one for the machine. Follow through and set RHOST to Kioptrix-IP.
+
 
 <p align="left">
  <img src="kiop%20exploitn%20samba.png" alt="SAmba exploit" width="600">
@@ -85,4 +89,49 @@ Here is our end result...
  <img src="success%20kiop.png" alt="RootAcessWithOpenFuck" width="500">
 </p>
 
+
+I have not yet tested other means for exploiting the machine. So with these, we've owned kioptrix but for us it does not end there...
+
+## Hardening the Kioptrix Machine
+
+We must handle `ports 80/443, 111 and 139` as these were all ports that granted us access one way or the other.
+
+1. `Port 80/443` are running outdated OpenSSL versions. Either we update or patch against the known `openfuck` exploit.
+> But updating Kioptrix is me kicking pebbles. I may succeed but not without a scar. Reason being that Kioptrix is based on legacy versions of REDHAT Linux an as such doesnt have up-to-date servers or means to grab packages.
+
+2. Now on `Port 111`:
+First I SSH into Kioptrix using my new credentials.
+Since its a very old machine, the ssh dependencies are legacy & blocked by default. So we manually include them
+```bash
+ssh -o KexAlgorithms=+diffie-hellman-group-exchange-sha1,diffie-hellman-group1-sha1 \          
+	-o HostKeyAlgorithms=+ssh-rsa \
+	-o PubkeyAcceptedAlgorithms=+ssh-rsa \
+	-o Ciphers=+aes128-cbc,3des-cbc \
+	root@<kioptrix-IP>
+ ```
+
+Next we detect clearly that the service running on the port 111 are unnecessary because a useful share mount is absent.
+
+<p align="left">
+ <img src="ssh%20kiop.png" alt="SSH into Kioptrix" width="500">
+</p>
+
+- We ran `exportfs -v` and `cat /etc/fstab` to check if any NFS mount is present or if any NFS programs are running (with `rpcinfo -p`)
+- Since nothing of such is seen, port 111 is recklessly exposed and must be shut down.
+<p align="left">
+ <img src="portmap%20kiop%20stop.png" width="500">
+</p>
+<p align="left">
+ <img src="stopped%20111%20kiop.png" alt="Stopped port111" width="500">
+</p>
+
+3. On `port 139`, its hard to patch against the trans2open vulnerability but we can filter/block traffic to and from the port using the firewall.
+```bash
+iptables -A INPUT -p tcp --dport 139 -j DROP
+```
+This drops all TCP traffic towards port 139.
+<p align="left">
+ <img src="filtered%20port%20139.png" width="500">
+</p>
+ > Notice that Port 111 no longer displays as we stopped the underlying services running on it
 

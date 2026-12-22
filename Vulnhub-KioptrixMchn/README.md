@@ -133,5 +133,52 @@ This drops all TCP traffic towards port 139.
 <p align="left">
  <img src="filtered%20port%20139.png" width="500">
 </p>
- > Notice that Port 111 no longer displays as we stopped the underlying services running on it
+> Notice that Port 111 no longer displays as we stopped the underlying services running on it
+
+ ### SCANLOGD
+ There's an interesting scan detection program called `Scanlogd`. We could install it and get it running on Kioptrix and catch intrusive scans against its IP.
+
+ Here is how i did it...
+> First, clone its official repo here `https://github.com/openwall/scanlogd.git`
+> Then from the resulting `scanlogd` folder, host every file on an http server
+> ```bash
+> python -m http.server 8080
+> ```
+> On the Kioptrix machine, grab all files using this one liner `wget -r -np -nH --cut-dirs=1 -R "index.html*" -e robots=off http://your-IP:8080`
+> Now you build and setup the entire program using these (you should be a root user on Kioptrix)
+```bash
+make linux #combines the scanlogd files into a full build 
+mkdir -p /var/empty
+chmod 755 /var/empty
+useradd -r -s /bin/false scanlogd  #required username and directories for scanlogd
+
+cp scanlogd /usr/local/sbin/
+chmod 755 /usr/local/sbin/scanlogd
+cp scanlogd.8 /usr/local/share/man/man8/
+
+sudo /usr/local/sbin/scanlogd  #run scanlogd (it runs in background)
+
+ps aux | grep scanlogd #grab the process log for the newly added process
+```
+If followed correctly, we should see the scanlogd process displayed 
+<p align="left">
+ <img src="processes.png" alt="SCanlogd pid" width="500">
+</p>
+
+Now on our host machine (mine is Kali), we can run an aggressive nmap scan again as before.
+
+Once done, revert to Kioptrix and run this
+```bash
+cat /var/log/messages  #the storage for current system logs
+```
+You should see the result of your scans
+<p align="left">
+ <img src="log1.png" alt="Log1" width="500">
+</p>
+<p align="left">
+ <img src="log2.png" alt="Log2" width="500">
+</p>
+
+Yup, we just added scan detection to our machine so we are always alert to intrusive scans. 
+
 
